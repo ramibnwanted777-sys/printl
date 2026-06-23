@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D T-Shirt Designer - مصمم التيشيرتات 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 16px;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #e94560;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #e94560;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cart-btn {
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            border: none;
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar Controls */
+        .controls-panel {
+            width: 320px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow-y: auto;
+            max-height: calc(100vh - 110px);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #e94560;
+            border-bottom: 2px solid rgba(233, 69, 96, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.2);
+        }
+
+        .color-option.active {
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255,255,255,0.5);
+        }
+
+        .color-option span {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .color-option:hover span {
+            opacity: 1;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        .text-input::placeholder {
+            color: #666;
+        }
+
+        .font-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-size: 14px;
+        }
+
+        .font-select option {
+            background: #1a1a2e;
+        }
+
+        .range-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e94560;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(233, 69, 96, 0.5);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* 3D Preview Area */
+        .preview-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .preview-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .shirt-container {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            perspective: 1000px;
+        }
+
+        .shirt-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .shirt-front, .shirt-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shirt-front {
+            background: #fff;
+            z-index: 2;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.3),
+                inset 0 -10px 30px rgba(0,0,0,0.1);
+            border-radius: 30px 30px 20px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shirt-back {
+            background: #fff;
+            transform: rotateY(180deg);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border-radius: 30px 30px 20px 20px;
+        }
+
+        /* Shirt Shape */
+        .shirt-body {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            height: 380px;
+            background: inherit;
+            border-radius: 20px;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.05);
+        }
+
+        .shirt-neck {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 40px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 0 0 50px 50px;
+        }
+
+        .shirt-sleeve-left, .shirt-sleeve-right {
+            position: absolute;
+            top: 80px;
+            width: 80px;
+            height: 150px;
+            background: inherit;
+            border-radius: 20px;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.05);
+        }
+
+        .shirt-sleeve-left {
+            left: 20px;
+            transform: rotate(-20deg);
+            transform-origin: top right;
+        }
+
+        .shirt-sleeve-right {
+            right: 20px;
+            transform: rotate(20deg);
+            transform-origin: top left;
+        }
+
+        .design-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .design-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .design-image {
+            max-width: 150px;
+            max-height: 150px;
+            object-fit: contain;
+            margin-bottom: 10px;
+        }
+
+        /* Rotation Controls */
+        .rotation-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            align-items: center;
+        }
+
+        .rotate-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rotate-btn:hover {
+            background: rgba(233, 69, 96, 0.3);
+            border-color: #e94560;
+        }
+
+        .view-indicator {
+            font-size: 14px;
+            color: #aaa;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        /* Price & Order */
+        .price-section {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .price-label {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .price-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .price-currency {
+            font-size: 18px;
+            color: #fff;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 40px;
+            color: #e94560;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .upload-text {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotateY(0deg); }
+            50% { transform: translateY(-10px) rotateY(5deg); }
+        }
+
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Size Selector */
+        .size-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .size-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: transparent;
+            color: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .size-btn:hover, .size-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+            transform: scale(1.1);
+        }
+
+        /* Quantity */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: #e94560;
+            border-color: #e94560;
+        }
+
+        .qty-value {
+            font-size: 20px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .controls-panel {
+                width: 100%;
+                max-height: none;
+            }
+            .shirt-container {
+                width: 300px;
+                height: 380px;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* Print Types */
+        .print-types {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .print-type {
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .print-type:hover, .print-type.active {
+            border-color: #e94560;
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .print-type-icon {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .print-type-name {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .print-type.active .print-type-name {
+            color: #e94560;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #e94560;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Cart Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #e94560;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .cart-item-img {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-details {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .cart-total {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Checkout Form */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        /* Gallery Section */
+        .gallery-section {
+            padding: 50px 30px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .gallery-item-img {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .gallery-item-info {
+            padding: 20px;
+        }
+
+        .gallery-item-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .gallery-item-price {
+            color: #e94560;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0,0,0,0.3);
+            padding: 40px 30px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-text {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+            transform: translateX(400px);
+            transition: transform 0.5s;
+            z-index: 3000;
+            font-weight: bold;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Text Effects */
+        .effect-btn {
+            padding: 8px 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            margin: 2px;
+        }
+
+        .effect-btn:hover, .effect-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+        }
+
+        .text-effects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        /* Shadow for design */
+        .shadow-sm { text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .shadow-md { text-shadow: 3px 3px 6px rgba(0,0,0,0.3); }
+        .shadow-lg { text-shadow: 4px 4px 8px rgba(0,0,0,0.4); }
+        .outline { 
+            -webkit-text-stroke: 1px #000;
+            color: transparent;
+        }
+        .glow { 
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+        }
+        .neon {
+            text-shadow: 
+                0 0 5px currentColor,
+                0 0 10px currentColor,
+                0 0 20px currentColor,
+                0 0 40px currentColor;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e94560;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">تمت الإضافة إلى السلة!</div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">👕 3D T-Shirt Studio</div>
+        <nav class="nav-links">
+            <a href="#designer">المصمم</a>
+            <a href="#gallery">المعرض</a>
+            <a href="#about">من نحن</a>
+            <a href="#contact">تواصل معنا</a>
+        </nav>
+        <button class="cart-btn" onclick="openCart()">
+            🛒 السلة (<span id="cartCount">0</span>)
+        </button>
+    </header>
+
+    <!-- Main -->
+    <div class="main-container" id="designer">
+        
+        <!-- Controls Panel -->
+        <aside class="controls-panel">
+            <h2 class="panel-title">⚙️ إعدادات التصميم</h2>
+
+            <!-- Print Type -->
+            <div class="control-group">
+                <label class="control-label">نوع الطباعة</label>
+                <div class="print-types">
+                    <div class="print-type active" onclick="selectPrintType(this, 'screen')">
+                        <div class="print-type-icon">🖨️</div>
+                        <div class="print-type-name">سيرغرافي</div>
+                    </div>
+                    <div class="print-type" onclick="selectPrintType(this, 'digital')">
+                        <div class="print-type-icon">💻</div>
+                        <div class="print-type-name">رقمية</div>
+                    </div>
+                    <div class="print-type" onclick="selectPrintType(this, 'embroidery')">
+                        <div class="print-type-icon">🧵</div>
+                        <div class="print-type-name">تطريز</div>
+                    </div>
+                    <div class="print-type" onclick="selectPrintType(this, 'sublimation')">
+                        <div class="print-type-icon">🔥</div>
+                        <div class="print-type-name">سوبليميشن</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Color -->
+            <div class="control-group">
+                <label class="control-label">لون التيشيرت</label>
+                <div class="color-picker" id="shirtColors">
+                    <div class="color-option active" style="background: #ffffff;" onclick="changeShirtColor('#ffffff', this)" title="أبيض">
+                        <span>أبيض</span>
+                    </div>
+                    <div class="color-option" style="background: #000000;" onclick="changeShirtColor('#000000', this)" title="أسود">
+                        <span>أسود</span>
+                    </div>
+                    <div class="color-option" style="background: #e94560;" onclick="changeShirtColor('#e94560', this)" title="أحمر">
+                        <span>أحمر</span>
+                    </div>
+                    <div class="color-option" style="background: #0f3460;" onclick="changeShirtColor('#0f3460', this)" title="أزرق">
+                        <span>أزرق</span>
+                    </div>
+                    <div class="color-option" style="background: #16c79a;" onclick="changeShirtColor('#16c79a', this)" title="أخضر">
+                        <span>أخضر</span>
+                    </div>
+                    <div class="color-option" style="background: #f9a825;" onclick="changeShirtColor('#f9a825', this)" title="أصفر">
+                        <span>أصفر</span>
+                    </div>
+                    <div class="color-option" style="background: #9c27b0;" onclick="changeShirtColor('#9c27b0', this)" title="بنفسجي">
+                        <span>بنفسجي</span>
+                    </div>
+                    <div class="color-option" style="background: #ff6b6b;" onclick="changeShirtColor('#ff6b6b', this)" title="وردي">
+                        <span>وردي</span>
+                    </div>
+                    <div class="color-option" style="background: #795548;" onclick="changeShirtColor('#795548', this)" title="بني">
+                        <span>بني</span>
+                    </div>
+                    <div class="color-option" style="background: #607d8b;" onclick="changeShirtColor('#607d8b', this)" title="رمادي">
+                        <span>رمادي</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text -->
+            <div class="control-group">
+                <label class="control-label">النص المطبوع</label>
+                <input type="text" class="text-input" id="designText" placeholder="اكتب النص هنا..." oninput="updateDesign()" maxlength="50">
+                
+                <label class="control-label" style="margin-top: 15px;">لون النص</label>
+                <div class="color-picker">
+                    <div class="color-option active" style="background: #000000;" onclick="changeTextColor('#000000', this)"></div>
+                    <div class="color-option" style="background: #ffffff;" onclick="changeTextColor('#ffffff', this)"></div>
+                    <div class="color-option" style="background: #e94560;" onclick="changeTextColor('#e94560', this)"></div>
+                    <div class="color-option" style="background: #0f3460;" onclick="changeTextColor('#0f3460', this)"></div>
+                    <div class="color-option" style="background: #f9a825;" onclick="changeTextColor('#f9a825', this)"></div>
+                </div>
+
+                <label class="control-label" style="margin-top: 15px;">تأثير النص</label>
+                <div class="text-effects">
+                    <button class="effect-btn active" onclick="setTextEffect('none', this)">عادي</button>
+                    <button class="effect-btn" onclick="setTextEffect('shadow-sm', this)">ظل خفيف</button>
+                    <button class="effect-btn" onclick="setTextEffect('shadow-md', this)">ظل متوسط</button>
+                    <button class="effect-btn" onclick="setTextEffect('shadow-lg', this)">ظل قوي</button>
+                    <button class="effect-btn" onclick="setTextEffect('glow', this)">توهج</button>
+                    <button class="effect-btn" onclick="setTextEffect('neon', this)">نيون</button>
+                </div>
+
+                <label class="control-label" style="margin-top: 10px;">نوع الخط</label>
+                <select class="font-select" id="fontSelect" onchange="updateDesign()">
+                    <option value="'Segoe UI', sans-serif">Segoe UI (عادي)</option>
+                    <option value="'Arial', sans-serif">Arial</option>
+                    <option value="'Georgia', serif">Georgia</option>
+                    <option value="'Courier New', monospace">Courier New</option>
+                    <option value="'Impact', sans-serif">Impact (عريض)</option>
+                    <option value="'Comic Sans MS', cursive">Comic Sans</option>
+                    <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
+                </select>
+
+                <label class="control-label" style="margin-top: 15px;">حجم النص</label>
+                <input type="range" class="range-slider" id="textSize" min="12" max="72" value="24" oninput="updateDesign()">
+            </div>
+
+            <!-- Upload Image -->
+            <div class="control-group">
+                <label class="control-label">أو ارفع صورة</label>
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <span style="font-size: 40px;">📤</span>
+                    <div class="upload-text">اضغط هنا أو اسحب الصورة</div>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" onchange="handleImageUpload(event)">
+            </div>
+
+            <!-- Size -->
+            <div class="control-group">
+                <label class="control-label">المقاس</label>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize('S', this)">S</button>
+                    <button class="size-btn active" onclick="selectSize('M', this)">M</button>
+                    <button class="size-btn" onclick="selectSize('L', this)">L</button>
+                    <button class="size-btn" onclick="selectSize('XL', this)">XL</button>
+                    <button class="size-btn" onclick="selectSize('XXL', this)">XXL</button>
+                </div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="control-group">
+                <label class="control-label">الكمية</label>
+                <div class="quantity-control">
+                    <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                    <span class="qty-value" id="qtyValue">1</span>
+                    <button class="qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <button class="btn btn-primary" onclick="addToCart()">🛒 أضف إلى السلة</button>
+            <button class="btn btn-secondary" onclick="resetDesign()">🔄 تصميم جديد</button>
+        </aside>
+
+        <!-- Preview Area -->
+        <div class="preview-area">
+            <h2 class="preview-title">👁️ معاينة 3D حية</h2>
+            
+            <div class="shirt-container" id="shirtContainer">
+                <div class="shirt-3d floating" id="shirt3d">
+                    <div class="shirt-front" id="shirtFront">
+                        <div class="shirt-sleeve-left"></div>
+                        <div class="shirt-sleeve-right"></div>
+                        <div class="shirt-neck"></div>
+                        <div class="shirt-body"></div>
+                        <div class="design-area" id="designArea">
+                            <img id="uploadedImage" class="design-image" style="display: none;">
+                            <div class="design-text" id="designTextDisplay">Your Text Here</div>
+                        </div>
+                    </div>
+                    <div class="shirt-back" id="shirtBack">
+                        <div class="shirt-sleeve-left"></div>
+                        <div class="shirt-sleeve-right"></div>
+                        <div class="shirt-neck"></div>
+                        <div class="shirt-body"></div>
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(0,0,0,0.1); font-size: 40px; font-weight: bold;">3D STUDIO</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rotation-controls">
+                <button class="rotate-btn" onclick="rotateShirt(-90)">↺</button>
+                <span class="view-indicator" id="viewIndicator">الوجه الأمامي</span>
+                <button class="rotate-btn" onclick="rotateShirt(90)">↻</button>
+            </div>
+
+            <div class="price-section">
+                <div class="price-label">السعر الإجمالي</div>
+                <div class="price-value">
+                    <span id="totalPrice">2500</span>
+                    <span class="price-currency">د.ج</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery -->
+    <section class="gallery-section" id="gallery">
+        <h2 class="section-title">✨ تصاميم جاهزة</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item" onclick="loadTemplate('gaming')">
+                <div class="gallery-item-img" style="background: linear-gradient(135deg, #667eea, #764ba2);">🎮</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-title">Gamer Life</div>
+                    <div class="gallery-item-price">2500 د.ج</div>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="loadTemplate('music')">
+                <div class="gallery-item-img" style="background: linear-gradient(135deg, #f093fb, #f5576c);">🎵</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-title">Music Vibes</div>
+                    <div class="gallery-item-price">2500 د.ج</div>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="loadTemplate('coding')">
+                <div class="gallery-item-img" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">💻</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-title">Code Life</div>
+                    <div class="gallery-item-price">2800 د.ج</div>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="loadTemplate('sports')">
+                <div class="gallery-item-img" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">⚽</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-title">Sports Mode</div>
+                    <div class="gallery-item-price">2500 د.ج</div>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="loadTemplate('anime')">
+                <div class="gallery-item-img" style="background: linear-gradient(135deg, #fa709a, #fee140);">🎌</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-title">Anime World</div>
+                    <div class="gallery-item-price">3000 د.ج</div>
+                </div>
+            </div>
+            <div class="gallery-item" onclick="loadTemplate('vintage')">
+                <div class="gallery-item-img" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">🌸</div>
+                <div class="gallery-item-info">
+                    <div class="gallery-item-title">Vintage Style</div>
+                    <div class="gallery-item-price">2700 د.ج</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer" id="contact">
+        <p class="footer-text">
+            📍 الجزائر العاصمة | 📞 0550-123-456 | 📧 info@3dtshirt.dz<br>
+            3D T-Shirt Studio © 2026 - جميع الحقوق محفوظة
+        </p>
+    </footer>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🛒 سلة التسوق</h3>
+                <button class="modal-close" onclick="closeCart()">×</button>
+            </div>
+            <div id="cartItems">
+                <!-- Cart items will be inserted here -->
+            </div>
+            <div class="cart-total">
+                <span>الإجمالي:</span>
+                <span id="cartTotal">0 د.ج</span>
+            </div>
+            <button class="btn btn-primary" onclick="checkout()" style="margin-top: 20px;">
+                ✅ إتمام الطلب
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">📋 إتمام الطلب</h3>
+                <button class="modal-close" onclick="closeCheckout()">×</button>
+            </div>
+            <form onsubmit="submitOrder(event)">
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل</label>
+                    <input type="text" class="form-input" required placeholder="أدخل اسمك الكامل">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-input" required placeholder="0550-123-456">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">الولاية</label>
+                    <input type="text" class="form-input" required placeholder="الجزائر العاصمة">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">العنوان التفصيلي</label>
+                    <input type="text" class="form-input" required placeholder="الحي، الشارع، رقم المنزل">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">طريقة الدفع</label>
+                    <select class="form-input">
+                        <option>الدفع عند الاستلام</option>
+                        <option>بطاقة بنكية (CIB)</option>
+                        <option>D17 BaridiMob</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">🚀 تأكيد الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentRotation = 0;
+        let shirtColor = '#ffffff';
+        let textColor = '#000000';
+        let textEffect = 'none';
+        let currentSize = 'M';
+        let quantity = 1;
+        let basePrice = 2500;
+        let printTypePrice = 0;
+        let cart = [];
+        let uploadedImageData = null;
+
+        // Initialize
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loading').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                }, 500);
+            }, 1500);
+            
+            updatePrice();
+            updateDesign();
+        };
+
+        // Shirt Color
+        function changeShirtColor(color, element) {
+            shirtColor = color;
+            document.querySelectorAll('#shirtColors .color-option').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            document.getElementById('shirtFront').style.background = color;
+            document.getElementById('shirtBack').style.background = color;
+            
+            // Adjust text color for dark shirts
+            const designText = document.getElementById('designTextDisplay');
+            if (color === '#000000' || color === '#0f3460' || color === '#795548') {
+                if (textColor === '#000000') {
+                    designText.style.color = '#ffffff';
+                }
+            }
+        }
+
+        // Text Color
+        function changeTextColor(color, element) {
+            textColor = color;
+            element.parentElement.querySelectorAll('.color-option').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('designTextDisplay').style.color = color;
+        }
+
+        // Text Effect
+        function setTextEffect(effect, element) {
+            textEffect = effect;
+            document.querySelectorAll('.text-effects .effect-btn').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            updateDesign();
+        }
+
+        // Update Design
+        function updateDesign() {
+            const text = document.getElementById('designText').value || 'Your Text Here';
+            const size = document.getElementById('textSize').value;
+            const font = document.getElementById('fontSelect').value;
+            
+            const display = document.getElementById('designTextDisplay');
+            display.textContent = text;
+            display.style.fontSize = size + 'px';
+            display.style.fontFamily = font;
+            display.style.color = textColor;
+            
+            // Remove old effects
+            display.classList.remove('shadow-sm', 'shadow-md', 'shadow-lg', 'outline', 'glow', 'neon');
+            
+            // Add new effect
+            if (textEffect !== 'none') {
+                display.classList.add(textEffect);
+            }
+            
+            // Hide image if text is entered
+            if (text && text !== 'Your Text Here') {
+                document.getElementById('uploadedImage').style.display = 'none';
+            } else if (!uploadedImageData) {
+                display.textContent = 'Your Text Here';
+            }
+        }
+
+        // Image Upload
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageData = e.target.result;
+                    const img = document.getElementById('uploadedImage');
+                    img.src = uploadedImageData;
+                    img.style.display = 'block';
+                    document.getElementById('designTextDisplay').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Rotation
+        function rotateShirt(deg) {
+            currentRotation += deg;
+            const shirt = document.getElementById('shirt3d');
+            shirt.classList.remove('floating');
+            shirt.style.transform = `rotateY(${currentRotation}deg)`;
+            
+            // Update indicator
+            const normalized = ((currentRotation % 360) + 360) % 360;
+            if (normalized === 0 || normalized === 360) {
+                document.getElementById('viewIndicator').textContent = 'الوجه الأمامي';
+            } else if (normalized === 180) {
+                document.getElementById('viewIndicator').textContent = 'الوجه الخلفي';
+            } else {
+                document.getElementById('viewIndicator').textContent = 'جانبي';
+            }
+            
+            // Resume floating after 2 seconds
+            setTimeout(() => {
+                shirt.classList.add('floating');
+            }, 2000);
+        }
+
+        // Size
+        function selectSize(size, element) {
+            currentSize = size;
+            document.querySelectorAll('.size-btn').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Quantity
+        function changeQty(delta) {
+            quantity = Math.max(1, quantity + delta);
+            document.getElementById('qtyValue').textContent = quantity;
+            updatePrice();
+        }
+
+        // Print Type
+        function selectPrintType(element, type) {
+            document.querySelectorAll('.print-type').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            const prices = {
+                'screen': 0,
+                'digital': 500,
+                'embroidery': 1000,
+                'sublimation': 800
+            };
+            printTypePrice = prices[type] || 0;
+            updatePrice();
+        }
+
+        // Price
+        function updatePrice() {
+            const total = (basePrice + printTypePrice) * quantity;
+            document.getElementById('totalPrice').textContent = total.toLocaleString();
+        }
+
+        // Add to Cart
+        function addToCart() {
+            const text = document.getElementById('designText').value || 'بدون نص';
+            const item = {
+                id: Date.now(),
+                text: text,
+                color: shirtColor,
+                size: currentSize,
+                qty: quantity,
+                price: (basePrice + printTypePrice) * quantity,
+                image: uploadedImageData
+            };
+            
+            cart.push(item);
+            updateCartCount();
+            showNotification('تمت الإضافة إلى السلة بنجاح! ✅');
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+
+        // Cart Modal
+        function openCart() {
+            const modal = document.getElementById('cartModal');
+            const itemsContainer = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="text-align: center; color: #aaa; padding: 30px;">السلة فارغة 🛒</p>';
+                document.getElementById('cartTotal').textContent = '0 د.ج';
+            } else {
+                let html = '';
+                let total = 0;
+                
+                cart.forEach((item, index) => {
+                    total += item.price;
+                    const colorName = getColorName(item.color);
+                    html += `
+                        <div class="cart-item">
+                            <div class="cart-item-img" style="background: ${item.color};">
+                                ${item.image ? '<img src="' + item.image + '" style="max-width: 50px; max-height: 50px;">' : '👕'}
+                            </div>
+                            <div class="cart-item-info">
+                                <div class="cart-item-title">${item.text}</div>
+                                <div class="cart-item-details">
+                                    اللون: ${colorName} | المقاس: ${item.size} | الكمية: ${item.qty}
+                                </div>
+                            </div>
+                            <div class="cart-item-price">${item.price.toLocaleString()} د.ج</div>
+                            <button onclick="removeFromCart(${index})" style="background: none; border: none; color: #e94560; cursor: pointer; font-size: 20px;">🗑️</button>
+                        </div>
+                    `;
+                });
+                
+                itemsContainer.innerHTML = html;
+                document.getElementById('cartTotal').textContent = total.toLocaleString() + ' د.ج';
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function getColorName(hex) {
+            const colors = {
+                '#ffffff': 'أبيض',
+                '#000000': 'أسود',
+                '#e94560': 'أحمر',
+                '#0f3460': 'أزرق',
+                '#16c79a': 'أخضر',
+                '#f9a825': 'أصفر',
+                '#9c27b0': 'بنفسجي',
+                '#ff6b6b': 'وردي',
+                '#795548': 'بني',
+                '#607d8b': 'رمادي'
+            };
+            return colors[hex] || hex;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            openCart(); // Refresh
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        // Checkout
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('السلة فارغة! أضف منتجات أولاً');
+                return;
+            }
+            closeCart();
+            document.getElementById('checkoutModal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        function submitOrder(event) {
+            event.preventDefault();
+            showNotification('تم تأكيد طلبك بنجاح! 🎉 سنتصل بك قريباً');
+            cart = [];
+            updateCartCount();
+            closeCheckout();
+        }
+
+        // Reset
+        function resetDesign() {
+            document.getElementById('designText').value = '';
+            document.getElementById('textSize').value = 24;
+            document.getElementById('fontSelect').value = "'Segoe UI', sans-serif";
+            uploadedImageData = null;
+            document.getElementById('uploadedImage').style.display = 'none';
+            document.getElementById('designTextDisplay').style.display = 'block';
+            textEffect = 'none';
+            document.querySelectorAll('.text-effects .effect-btn').forEach(el => el.classList.remove('active'));
+            document.querySelector('.text-effects .effect-btn').classList.add('active');
+            updateDesign();
+        }
+
+        // Templates
+        function loadTemplate(type) {
+            const templates = {
+                'gaming': { text: 'GAME OVER', color: '#000000', font: "'Impact', sans-serif", size: 36, effect: 'glow', shirt: '#000000' },
+                'music': { text: 'Music is Life', color: '#ffffff', font: "'Georgia', serif", size: 28, effect: 'neon', shirt: '#e94560' },
+                'coding': { text: '</>', color: '#16c79a', font: "'Courier New', monospace", size: 48, effect: 'shadow-lg', shirt: '#0f3460' },
+                'sports': { text: 'Just Do It', color: '#000000', font: "'Impact', sans-serif", size: 32, effect: 'shadow-md', shirt: '#ffffff' },
+                'anime': { text: 'Anime Lover', color: '#9c27b0', font: "'Comic Sans MS', cursive", size: 26, effect: 'glow', shirt: '#ffffff' },
+                'vintage': { text: 'Retro Vibes', color: '#795548', font: "'Trebuchet MS', sans-serif", size: 30, effect: 'none', shirt: '#f9a825' }
+            };
+            
+            const t = templates[type];
+            if (t) {
+                document.getElementById('designText').value = t.text;
+                document.getElementById('textSize').value = t.size;
+                document.getElementById('fontSelect').value = t.font;
+                
+                // Find and click color
+                const colorOptions = document.querySelectorAll('#shirtColors .color-option');
+                colorOptions.forEach(el => {
+                    if (el.onclick.toString().includes(t.shirt)) {
+                        el.click();
+                    }
+                });
+                
+                // Text color
+                const textColorOptions = document.querySelectorAll('.color-picker')[1].querySelectorAll('.color-option');
+                textColorOptions.forEach(el => {
+                    if (el.onclick.toString().includes(t.color)) {
+                        el.click();
+                    }
+                });
+                
+                // Effect
+                const effectBtns = document.querySelectorAll('.effect-btn');
+                effectBtns.forEach(el => {
+                    if (el.onclick.toString().includes(t.effect)) {
+                        el.click();
+                    }
+                });
+                
+                updateDesign();
+                showNotification('تم تحميل التصميم! 🎨');
+                
+                // Scroll to designer
+                document.getElementById('designer').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        };
+
+        // Drag and drop for upload
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#e94560';
+            uploadArea.style.background = 'rgba(233, 69, 96, 0.1)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = 'rgba(255,255,255,0.3)';
+            uploadArea.style.background = 'transparent';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'rgba(255,255,255,0.3)';
+            uploadArea.style.background = 'transparent';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const event = { target: { files: files } };
+                handleImageUpload(event);
+            }
+        });
+    </script>
+</body>
+</html>
